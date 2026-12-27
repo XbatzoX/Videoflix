@@ -1,0 +1,27 @@
+# Python & Virtual Environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+
+# Django & Datenbanken
+*.log
+db.sqlite3
+db.sqlite3-journal
+
+# Umgebungsvariablen (.env.template bleibt im Repo, .env wird ignoriert)
+.env
+
+# Media- & Static-Dateien
+media/
+staticfiles/
+
+# IDE & Windows
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Tests & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
