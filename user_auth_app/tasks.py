@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.core.mail import send_mail
 
-def send_activation_mail(email, uidb64, token):
+def send_activation_email(email, uidb64, token):
     frontend_url = "http://127.0.0.1:5500"
     activation_link = f"{frontend_url}/pages/auth/activate.html?uid={uidb64}&token={token}"
     subject = "Confirm your email"
