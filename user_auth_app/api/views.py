@@ -61,7 +61,7 @@ class ActivationView(APIView):
             return None
 
     def _is_valid_activation(self, user, token):
-        if user is None:
+        if user is None or user.is_active:
             return False
         return default_token_generator.check_token(user, token)
 
