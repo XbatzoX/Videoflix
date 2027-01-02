@@ -6,7 +6,8 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .serializers import RegistrationSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
+from .serializers import RegistrationSerializer, LoginSerializer
 from user_auth_app.tasks import send_activation_email
 from user_auth_app.models import CustomUser
 
@@ -69,3 +70,38 @@ class ActivationView(APIView):
         if not user.is_active:
             user.is_active = True
             user.save(update_fields=["is_active"])
+
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        user = serializer.validated_data("user")
+        response = Response(self._build_response_data(user), status=status.HTTP_200_OK)
+        self._set_auth_cookies(response, user)
+        return response
+
+    def _build_response_data(self, user):
+        return {
+            "detail": "Login successfull",
+            "user": {
+                "id": user.id,
+                "username": user.email
+            },
+        }
+
+    def _set_auth_cookies(self, response, user):
+        refresh = RefreshToken.for_user(user)
+        self._set_cookie(response, "access_token", str(refresh.access_token))
+        self._set_cookie(response, "refresh_token", str(refresh))
+
+    def _set_cookie(self, response, key, value):
+        response.set_cookie(
+            key=key,
+            value=value,
+            httponly=True,
+            secure=False,
+            samesite="Lax",
+        )
