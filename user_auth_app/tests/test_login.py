@@ -17,7 +17,7 @@ class LoginTests(APITestCase):
         data = {"email": "user@example.de", "password": self.password}
         response = self.client.post(self.url, data, format="json")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data["detail"], "Login successfull")
+        self.assertEqual(response.data["detail"], "Login successful")
         self.assertEqual(response.data["user"], {"id": self.user.id, "username": self.user.email})
         self.assertIn("access_token", response.cookies)
         self.assertIn("refresh_token", response.cookies)

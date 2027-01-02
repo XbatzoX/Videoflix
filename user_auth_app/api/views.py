@@ -6,6 +6,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import RegistrationSerializer, LoginSerializer
 from user_auth_app.tasks import send_activation_email
@@ -85,7 +86,7 @@ class LoginView(APIView):
 
     def _build_response_data(self, user):
         return {
-            "detail": "Login successfull",
+            "detail": "Login successful",
             "user": {
                 "id": user.id,
                 "username": user.email
@@ -105,3 +106,32 @@ class LoginView(APIView):
             secure=False,
             samesite="Lax",
         )
+
+class LogoutView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        refresh_token = request.COOKIES.get("refresh_token")
+        if not refresh_token or not self._blacklist_token(refresh_token):
+            return Response(
+                {"error": "Refresh token is missing or invalid."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        response = Response(
+            {"detail": "Logout successful! All tokens will be deleted. Refresh token is now invalid."},
+            status=status.HTTP_200_OK,
+        )
+        self._delete_auth_cookies(response)
+        return response
+
+    def _blacklist_token(self, raw_token):
+        try:
+            token = RefreshToken(raw_token)
+            token.blacklist()
+            return True
+        except TokenError:
+            return False
+
+    def _delete_auth_cookies(self, response):
+        response.delete_cookie("access_token", samesite="Lax")
+        response.delete_cookie("refresh_token", samesite="Lax")
