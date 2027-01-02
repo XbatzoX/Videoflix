@@ -78,7 +78,7 @@ class LoginView(APIView):
         serializer = LoginSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        user = serializer.validated_data("user")
+        user = serializer.validated_data["user"]
         response = Response(self._build_response_data(user), status=status.HTTP_200_OK)
         self._set_auth_cookies(response, user)
         return response
