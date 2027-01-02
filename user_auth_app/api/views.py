@@ -13,6 +13,7 @@ from user_auth_app.tasks import send_activation_email
 from user_auth_app.models import CustomUser
 
 class RegistrationView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -40,6 +41,7 @@ class RegistrationView(APIView):
         }
 
 class ActivationView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request, uidb64, token):
@@ -73,6 +75,7 @@ class ActivationView(APIView):
             user.save(update_fields=["is_active"])
 
 class LoginView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -108,6 +111,7 @@ class LoginView(APIView):
         )
 
 class LogoutView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
